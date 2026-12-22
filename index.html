@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task Portal</title>
+<style>
+:root{--bg:#eef3f1;--card:#fff;--tx:#14261f;--mu:#5b6e66;--bd:#d5e0db;--pr:#0b6b50}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px system-ui,sans-serif}
+header{background:var(--pr);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:19px;margin:0}h2{font-size:17px;margin:0 0 8px}.wrap{max-width:1100px;margin:auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px}.login{max-width:380px;margin:10vh auto}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+input,select,textarea,button{font:inherit;font-size:16px;border-radius:8px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--bd);background:#fff;color:var(--tx)}
+button{background:var(--pr);color:#fff;border:1px solid var(--pr);padding:11px 16px;margin-top:12px;cursor:pointer}
+button.alt{background:#fff;color:var(--pr)}button.del{background:#b42318;border-color:#b42318}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid #e0a100;outline-offset:1px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border:1px solid var(--bd);border-radius:12px;margin-bottom:14px;text-align:center;padding:12px 0}
+.stats b{display:block;font-size:26px}.stats span{font-size:12px;color:var(--mu)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));column-gap:12px}
+table{width:100%;border-collapse:collapse;margin-top:10px}th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--bd);font-size:14px;vertical-align:top;overflow-wrap:anywhere}
+td button{margin:0;padding:7px 12px;font-size:14px}
+.pill{padding:3px 9px;border-radius:99px;font-size:12px;font-weight:600;background:#fdf0d0;color:#8a5800}
+.Completed{background:#d8f3e4;color:#0d6b43}.InProgress{background:#e0ebff;color:#2450a8}.OnHold{background:#eee8ff;color:#5b3d99}.Rejected{background:#ffe2e0;color:#a11d12}
+.hide{display:none!important}#toast{position:fixed;bottom:16px;left:16px;right:16px;max-width:420px;margin:auto;background:var(--tx);color:#fff;padding:12px;border-radius:8px;text-align:center}
+@media(max-width:760px){thead{display:none}table,tbody,tr,td{display:block}tr{border:1px solid var(--bd);border-radius:10px;padding:6px 10px;margin-bottom:10px}
+td{display:flex;justify-content:space-between;gap:12px;border:0;padding:5px 0;text-align:right}td::before{content:attr(data-l);color:var(--mu);text-align:left}}
+</style>
+</head>
+<body>
+<header><h1 style="display:flex;align-items:center;gap:10px"><img src="https://drive.google.com/thumbnail?id=1j5RuoMRyEQiK_Aln37ORewheTBE__GPL&sz=w400" alt="Logo" referrerpolicy="no-referrer" style="height:44px;max-width:160px;object-fit:contain;background:#fff;border-radius:6px;padding:3px">Task Portal</h1><div id="bar" class="hide"><span id="who"></span> <button class="alt" style="margin:0;padding:6px 10px" onclick="logout()">Logout</button></div></header>
+<div class="wrap">
+  <form id="loginV" class="card login" onsubmit="login(event)">
+    <h2>Sign in</h2>
+    <label for="user">Username</label><input id="user" autocomplete="username" autocapitalize="none" required>
+    <label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password" required>
+    <button style="width:100%">Sign in</button>
+    <button type="button" class="alt" style="width:100%" onclick="superView(true)">Super Admin: Add ID / password</button>
+  </form>
+
+  <form id="superV" class="card login hide" onsubmit="superSave(event)">
+    <h2>Super Admin</h2>
+    <label>Super admin ID</label><input id="sUser" autocapitalize="none" required>
+    <label>Super admin password</label><input id="sPass" type="password" required>
+    <label>New or existing username</label><input id="nUser" autocapitalize="none" required>
+    <label>New password (minimum 6 characters)</label><input id="nPass" type="password" autocomplete="new-password" minlength="6" required>
+    <label>Display name</label><input id="nName">
+    <label>Role</label><select id="nRole"><option value="client">Client</option><option value="admin">Admin</option></select>
+    <button style="width:100%">Save ID</button>
+    <button type="button" class="alt" style="width:100%" onclick="superView(false)">Back to login</button>
+  </form>
+
+  <main id="appV" class="hide">
+    <div class="stats"><div><b id="sTotal"></b><span>Total</span></div><div><b id="sPend"></b><span>Pending</span></div><div><b id="sDone"></b><span>Completed</span></div></div>
+
+    <form id="taskForm" class="card hide" onsubmit="saveTask(event)">
+      <h2 id="formTitle"></h2>
+      <div class="grid">
+        <div><label>Iqama / ID Number</label><input id="iqama" inputmode="numeric" required></div>
+        <div><label>Employee Name</label><input id="emp" required></div>
+        <div><label>Request Type</label><select id="type" onchange="toggleDesc()"><option>Visa Process</option><option>Iqama Expiry</option><option>Transfer Request</option><option>Iqama Renewal</option><option>Exit/Re-entry Visa</option><option>Others</option></select></div>
+        <div><label>Email (optional, for notifications)</label><input id="email" type="email"></div>
+        <div id="statusBox"><label>Status</label><select id="status"><option>Pending</option><option>In Progress</option><option>Completed</option><option>On Hold</option><option>Rejected</option></select></div>
+      </div>
+      <div id="descBox"><label>Description</label><textarea id="desc" rows="3"></textarea></div>
+      <button id="saveBtn">Save task</button>
+      <span id="editBtns"><button type="button" class="alt" onclick="resetForm()">Cancel</button> <button type="button" class="del" onclick="removeTask()">Delete</button></span>
+    </form>
+
+    <div class="card">
+      <h2 id="listTitle"></h2>
+      <div class="grid"><input id="q" placeholder="Search name, Iqama, client" oninput="render()">
+      <select id="filter" onchange="render()"><option value="">All statuses</option><option>Pending</option><option>In Progress</option><option>Completed</option><option>On Hold</option><option>Rejected</option></select></div>
+      <button class="alt" onclick="load()">Refresh</button>
+      <table><thead id="thead"></thead><tbody id="tbody"></tbody></table>
+    </div>
+
+    <form id="userForm" class="card hide" onsubmit="saveUser(event)">
+      <h2>Clients / Users</h2>
+      <div class="grid">
+        <div><label>Username</label><input id="uName" autocapitalize="none" required></div>
+        <div><label>Display name</label><input id="uDisplay"></div>
+        <div><label>Password (leave blank to keep current)</label><input id="uPass" type="password" autocomplete="new-password"></div>
+        <div><label>Account</label><select id="uActive"><option value="1">Active</option><option value="">Disabled</option></select></div>
+      </div>
+      <button>Save user</button>
+      <table><thead><tr><th>Username</th><th>Name</th><th>Account</th><th></th></tr></thead><tbody id="ubody"></tbody></table>
+    </form>
+  </main>
+</div>
+<div id="toast" class="hide" role="status"></div>
+<script>
+// After a new deployment, change only this link
+const API_URL='https://script.google.com/macros/s/AKfycbxgO457QrbiEWGfyd7BxN5lV6iRXRfMFpOKBdaxpBnT9H0kM5YSE7T4jZA_9lWc8b3L/exec';
+let token='', me=null, tasks=[], users=[], editId=0, timer;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const show=(id,on)=>$(id).classList.toggle('hide',!on);
+function toast(m){$('toast').textContent=m;show('toast',true);clearTimeout(timer);timer=setTimeout(()=>show('toast',false),3500)}
+function busy(on){document.querySelectorAll('button').forEach(b=>b.disabled=on)}
+async function api(action,p){
+  busy(true);
+  try{
+    let r;
+    try{
+      const res=await fetch(API_URL,{method:'POST',body:JSON.stringify({action,p:Object.assign({token},p)})});
+      r=await res.json();
+    }catch(e){throw new Error('Could not connect to the server. Check your internet, URL and deployment.')}
+    if(!r.ok)throw new Error(r.error);
+    return r.result;
+  }finally{busy(false)}
+}
+function fail(e){toast(e.message);if(e.message.startsWith('Session'))signOut()}
+async function login(e){
+  e.preventDefault();
+  try{
+    const r=await api('login',{username:$('user').value,password:$('pass').value});
+    token=r.token;me=r.user;$('pass').value='';
+    const admin=me.role==='admin';
+    show('loginV',false);show('appV',true);show('bar',true);show('userForm',admin);
+    $('who').textContent=me.name;$('listTitle').textContent=admin?'All client tasks':'My tasks';
+    resetForm();await load();
+  }catch(x){fail(x)}
+}
+function superView(on){$('superV').reset();show('superV',on);show('loginV',!on)}
+async function superSave(e){
+  e.preventDefault();
+  try{
+    await api('superSave',{superUser:$('sUser').value,superPass:$('sPass').value,username:$('nUser').value,password:$('nPass').value,name:$('nName').value,role:$('nRole').value});
+    superView(false);toast('ID saved. You can now sign in.');
+  }catch(x){fail(x)}
+}
+function signOut(){token='';me=null;tasks=[];users=[];$('tbody').innerHTML=$('ubody').innerHTML='';$('q').value=$('filter').value='';$('userForm').reset();show('appV',false);show('bar',false);show('loginV',true)}
+async function logout(){try{await api('logout')}catch(e){}signOut()}
+async function load(){try{const r=await api('data');tasks=r.tasks;users=r.users;render()}catch(e){fail(e)}}
+function toggleDesc(){show('descBox',$('type').value==='Others')}
+function resetForm(){
+  editId=0;$('taskForm').reset();toggleDesc();
+  show('taskForm',me.role==='client');show('statusBox',false);show('editBtns',false);
+  $('formTitle').textContent='New task request';$('saveBtn').textContent='Save task';
+}
+function edit(id){
+  const t=tasks.find(x=>x.id===id);editId=id;
+  ['iqama','emp','type','desc','email','status'].forEach(k=>$(k).value=t[k]);
+  toggleDesc();show('taskForm',true);show('statusBox',true);show('editBtns',true);
+  $('formTitle').textContent='Manage task #'+id;$('saveBtn').textContent='Save changes';
+  $('taskForm').scrollIntoView({behavior:'smooth'});
+}
+async function saveTask(e){
+  e.preventDefault();
+  const input={id:editId};['iqama','emp','type','desc','email','status'].forEach(k=>input[k]=$(k).value);
+  try{await api(editId?'update':'create',{input});toast('Task saved');resetForm();await load()}catch(x){fail(x)}
+}
+async function removeTask(){
+  if(!confirm('Delete task #'+editId+'?'))return;
+  try{await api('remove',{id:editId});toast('Task deleted');resetForm();await load()}catch(x){fail(x)}
+}
+async function saveUser(e){
+  e.preventDefault();
+  try{await api('saveUser',{username:$('uName').value,name:$('uDisplay').value,password:$('uPass').value,active:!!$('uActive').value});toast('User saved');$('userForm').reset();await load()}catch(x){fail(x)}
+}
+function editUser(i){const u=users[i];$('uName').value=u.username;$('uDisplay').value=u.name;$('uActive').value=u.active?'1':'';$('uPass').value='';$('userForm').scrollIntoView()}
+function render(){
+  const admin=me.role==='admin', q=$('q').value.toLowerCase(), f=$('filter').value;
+  $('sTotal').textContent=tasks.length;
+  $('sPend').textContent=tasks.filter(t=>t.status==='Pending').length;
+  $('sDone').textContent=tasks.filter(t=>t.status==='Completed').length;
+  const heads=['#','Date','Iqama/ID','Employee','Request',admin?'Client':'Email','Status'].concat(admin?['Action']:[]);
+  $('thead').innerHTML='<tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr>';
+  $('tbody').innerHTML=tasks.filter(t=>(!f||t.status===f)&&[t.emp,t.iqama,t.by].join(' ').toLowerCase().includes(q)).map(t=>{
+    const c=[t.id,esc(new Date(t.at).toLocaleDateString('en-GB')),esc(t.iqama),esc(t.emp),esc(t.type+(t.desc?': '+t.desc:'')),esc(admin?t.by:t.email||'-'),
+      '<span class="pill '+esc(t.status.replace(/ /g,''))+'">'+esc(t.status)+'</span>'];
+    if(admin)c.push('<button type="button" onclick="edit('+t.id+')">Manage</button>');
+    return '<tr>'+c.map((v,i)=>'<td data-l="'+heads[i]+'">'+v+'</td>').join('')+'</tr>';
+  }).join('')||'<tr><td>No tasks found</td></tr>';
+  $('ubody').innerHTML=users.map((u,i)=>'<tr><td data-l="Username">'+esc(u.username)+'</td><td data-l="Name">'+esc(u.name)+'</td><td data-l="Account">'+(u.active?'Active':'Disabled')+'</td><td><button type="button" onclick="editUser('+i+')">Edit</button></td></tr>').join('');
+}
+</script>
+</body>
+</html>
