@@ -1,0 +1,128 @@
+<header>
+  <h1 class="brand">
+    <img src="https://drive.google.com/thumbnail?id=1j5RuoMRyEQiK_Aln37ORewheTBE__GPL&sz=w400"
+         alt="Logo" referrerpolicy="no-referrer">
+    Task Portal
+  </h1>
+  <div class="account-bar" *ngIf="view === 'app' && me">
+    <span>{{ me.name }}</span>
+    <button class="alt compact" type="button" (click)="logout()" [disabled]="busyState">Logout</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <form *ngIf="view === 'login'" class="card login" (ngSubmit)="login()">
+    <h2>Sign in</h2>
+    <label for="user">Username</label>
+    <input id="user" name="username" [(ngModel)]="loginForm.username" autocomplete="username" autocapitalize="none" required>
+    <label for="pass">Password</label>
+    <input id="pass" name="password" type="password" [(ngModel)]="loginForm.password" autocomplete="current-password" required>
+    <button class="full" type="submit" [disabled]="busyState">Sign in</button>
+    <button class="alt full" type="button" (click)="openSuperAdmin()">Super Admin: Add ID / password</button>
+  </form>
+
+  <form *ngIf="view === 'super'" class="card login" (ngSubmit)="saveSuperAdminUser()">
+    <h2>Super Admin</h2>
+    <label>Super admin ID</label>
+    <input name="superUser" [(ngModel)]="superForm.superUser" autocapitalize="none" required>
+    <label>Super admin password</label>
+    <input name="superPass" type="password" [(ngModel)]="superForm.superPass" required>
+    <label>New or existing username</label>
+    <input name="newUsername" [(ngModel)]="superForm.username" autocapitalize="none" required>
+    <label>New password (minimum 6 characters)</label>
+    <input name="newPassword" type="password" [(ngModel)]="superForm.password" minlength="6" autocomplete="new-password" required>
+    <label>Display name</label>
+    <input name="displayName" [(ngModel)]="superForm.name">
+    <label>Role</label>
+    <select name="role" [(ngModel)]="superForm.role">
+      <option value="client">Client</option><option value="admin">Admin</option>
+    </select>
+    <button class="full" type="submit" [disabled]="busyState">Save ID</button>
+    <button class="alt full" type="button" (click)="view = 'login'">Back to login</button>
+  </form>
+
+  <main *ngIf="view === 'app' && me">
+    <div class="stats">
+      <div><b>{{ totalCount }}</b><span>Total</span></div>
+      <div><b>{{ pendingCount }}</b><span>Pending</span></div>
+      <div><b>{{ completedCount }}</b><span>Completed</span></div>
+    </div>
+
+    <form *ngIf="!isAdmin" id="taskForm" class="card" (ngSubmit)="saveTask()">
+      <h2>{{ editId ? 'Manage task #' + editId : 'New task request' }}</h2>
+      <div class="grid">
+        <div><label>Iqama / ID Number</label><input name="iqama" [(ngModel)]="taskForm.iqama" inputmode="numeric" required></div>
+        <div><label>Employee Name</label><input name="emp" [(ngModel)]="taskForm.emp" required></div>
+        <div>
+          <label>Request Type</label>
+          <select name="type" [(ngModel)]="taskForm.type">
+            <option *ngFor="let type of requestTypes">{{ type }}</option>
+          </select>
+        </div>
+        <div><label>Email (optional, for notifications)</label><input name="email" type="email" [(ngModel)]="taskForm.email"></div>
+      </div>
+      <div *ngIf="taskForm.type === 'Others'">
+        <label>Description</label><textarea name="desc" rows="3" [(ngModel)]="taskForm.desc"></textarea>
+      </div>
+      <button type="submit" [disabled]="busyState">{{ editId ? 'Save changes' : 'Save task' }}</button>
+      <button *ngIf="editId" type="button" class="alt" (click)="resetTaskForm()">Cancel</button>
+      <button *ngIf="editId" type="button" class="del" (click)="removeTask()" [disabled]="busyState">Delete</button>
+    </form>
+
+    <div class="card">
+      <h2>{{ isAdmin ? 'All client tasks' : 'My tasks' }}</h2>
+      <div class="grid">
+        <input name="search" [(ngModel)]="searchQuery" placeholder="Search name, Iqama, client">
+        <select name="filter" [(ngModel)]="statusFilter">
+          <option value="">All statuses</option>
+          <option *ngFor="let status of statuses">{{ status }}</option>
+        </select>
+      </div>
+      <button class="alt" type="button" (click)="load()" [disabled]="busyState">Refresh</button>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Date</th><th>Iqama/ID</th><th>Employee</th><th>Request</th>
+            <th>{{ isAdmin ? 'Client' : 'Email' }}</th><th>Status</th><th *ngIf="isAdmin">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let task of filteredTasks; trackBy: trackTask">
+            <td data-l="#"> {{ task.id }} </td>
+            <td data-l="Date">{{ formatDate(task.at) }}</td>
+            <td data-l="Iqama/ID">{{ task.iqama }}</td>
+            <td data-l="Employee">{{ task.emp }}</td>
+            <td data-l="Request">{{ task.type }}{{ task.desc ? ': ' + task.desc : '' }}</td>
+            <td [attr.data-l]="isAdmin ? 'Client' : 'Email'">{{ isAdmin ? task.by : (task.email || '-') }}</td>
+            <td data-l="Status"><span class="pill" [ngClass]="statusClass(task.status)">{{ task.status }}</span></td>
+            <td *ngIf="isAdmin" data-l="Action"><button type="button" (click)="editTask(task.id)">Manage</button></td>
+          </tr>
+          <tr *ngIf="filteredTasks.length === 0"><td colspan="8">No tasks found</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <form *ngIf="isAdmin" id="userForm" class="card" (ngSubmit)="saveUser()">
+      <h2>Clients / Users</h2>
+      <div class="grid">
+        <div><label>Username</label><input name="uName" [(ngModel)]="userForm.username" autocapitalize="none" required></div>
+        <div><label>Display name</label><input name="uDisplay" [(ngModel)]="userForm.name"></div>
+        <div><label>Password (leave blank to keep current)</label><input name="uPass" type="password" [(ngModel)]="userForm.password" autocomplete="new-password"></div>
+        <div><label>Account</label><select name="uActive" [(ngModel)]="userForm.active"><option value="1">Active</option><option value="">Disabled</option></select></div>
+      </div>
+      <button type="submit" [disabled]="busyState">Save user</button>
+      <table>
+        <thead><tr><th>Username</th><th>Name</th><th>Account</th><th></th></tr></thead>
+        <tbody>
+          <tr *ngFor="let user of users; trackBy: trackUser">
+            <td data-l="Username">{{ user.username }}</td><td data-l="Name">{{ user.name }}</td>
+            <td data-l="Account">{{ user.active ? 'Active' : 'Disabled' }}</td>
+            <td data-l="Action"><button type="button" (click)="editUser(user)">Edit</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </form>
+  </main>
+</div>
+
+<div id="toast" *ngIf="toastMessage" role="status">{{ toastMessage }}</div>
