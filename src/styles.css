@@ -1,2 +1,3 @@
-/* Global styles are intentionally minimal; the original portal design is in app.component.css. */
-html, body { min-height: 100%; }
+html, body { min-height: 100%; margin: 0; }
+body { min-width: 320px; }
+button, input, select, textarea { font-family: inherit; }

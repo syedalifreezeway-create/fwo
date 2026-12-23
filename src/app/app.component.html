@@ -1,127 +1,241 @@
-<header>
-  <h1 class="brand">
-    <img src="https://drive.google.com/thumbnail?id=1j5RuoMRyEQiK_Aln37ORewheTBE__GPL&sz=w400"
-         alt="Logo" referrerpolicy="no-referrer">
-    Task Portal
-  </h1>
+<header class="portal-header" *ngIf="view === 'app' && me">
+  <div class="portal-topbar">
+    <div class="portal-topbar-start">
+      <div class="portal-brand">
+        <img src="https://drive.google.com/thumbnail?id=1j5RuoMRyEQiK_Aln37ORewheTBE__GPL&sz=w400"
+             alt="Freeze Way logo" referrerpolicy="no-referrer">
+        <span class="portal-brand-copy"><strong>FREEZE WAY</strong><small>Task Portal</small></span>
+      </div>
+      <span class="topbar-divider" aria-hidden="true"></span>
+      <div class="portal-workspace"><span class="online-dot"></span><span>EMPLOYEE SERVICES</span></div>
+    </div>
   <div class="account-bar" *ngIf="view === 'app' && me">
-    <span>{{ me.name }}</span>
-    <button class="alt compact" type="button" (click)="logout()" [disabled]="busyState">Logout</button>
+    <div class="user-avatar" aria-hidden="true">{{ me.name ? me.name.charAt(0).toUpperCase() : 'U' }}</div>
+    <div class="user-details"><span>{{ me.name }}</span><small>{{ isAdmin ? 'Administrator' : 'Client' }}</small></div>
+      <button class="topbar-logout" type="button" (click)="logout()" [disabled]="busyState" aria-label="Log out" title="Log out">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></svg>
+      </button>
+    </div>
   </div>
 </header>
 
-<div class="wrap">
-  <form *ngIf="view === 'login'" class="card login" (ngSubmit)="login()">
-    <h2>Sign in</h2>
-    <label for="user">Username</label>
-    <input id="user" name="username" [(ngModel)]="loginForm.username" autocomplete="username" autocapitalize="none" required>
-    <label for="pass">Password</label>
-    <input id="pass" name="password" type="password" [(ngModel)]="loginForm.password" autocomplete="current-password" required>
-    <button class="full" type="submit" [disabled]="busyState">Sign in</button>
-    <button class="alt full" type="button" (click)="openSuperAdmin()">Super Admin: Add ID / password</button>
-  </form>
-
-  <form *ngIf="view === 'super'" class="card login" (ngSubmit)="saveSuperAdminUser()">
-    <h2>Super Admin</h2>
-    <label>Super admin ID</label>
-    <input name="superUser" [(ngModel)]="superForm.superUser" autocapitalize="none" required>
-    <label>Super admin password</label>
-    <input name="superPass" type="password" [(ngModel)]="superForm.superPass" required>
-    <label>New or existing username</label>
-    <input name="newUsername" [(ngModel)]="superForm.username" autocapitalize="none" required>
-    <label>New password (minimum 6 characters)</label>
-    <input name="newPassword" type="password" [(ngModel)]="superForm.password" minlength="6" autocomplete="new-password" required>
-    <label>Display name</label>
-    <input name="displayName" [(ngModel)]="superForm.name">
-    <label>Role</label>
-    <select name="role" [(ngModel)]="superForm.role">
-      <option value="client">Client</option><option value="admin">Admin</option>
-    </select>
-    <button class="full" type="submit" [disabled]="busyState">Save ID</button>
-    <button class="alt full" type="button" (click)="view = 'login'">Back to login</button>
-  </form>
-
-  <main *ngIf="view === 'app' && me">
-    <div class="stats">
-      <div><b>{{ totalCount }}</b><span>Total</span></div>
-      <div><b>{{ pendingCount }}</b><span>Pending</span></div>
-      <div><b>{{ completedCount }}</b><span>Completed</span></div>
+<section class="auth-layout" *ngIf="view !== 'app'">
+  <video #backgroundVideo class="auth-video" src="assets/construction-hd.mp4" muted [muted]="true" autoplay playsinline preload="metadata" aria-hidden="true" tabindex="-1" (canplay)="backgroundVideoUnavailable = false" (playing)="backgroundVideoPlaying = true" (pause)="backgroundVideoPlaying = false" (ended)="nextBackgroundVideo(backgroundVideo)" (timeupdate)="limitBackgroundVideo(backgroundVideo)" (error)="handleBackgroundVideoError(backgroundVideo)"></video>
+  <div class="auth-video-overlay" aria-hidden="true"></div>
+  <button class="video-control" type="button" (click)="toggleBackgroundVideo(backgroundVideo)" [disabled]="backgroundVideoUnavailable">
+    <span aria-hidden="true">{{ backgroundVideoPlaying ? '❚❚' : '▶' }}</span>
+    {{ backgroundVideoUnavailable ? 'Background video unavailable' : (backgroundVideoPlaying ? 'Pause background video' : 'Play background video') }}
+  </button>
+  <aside class="auth-story">
+    <div class="story-orbit orbit-one"></div>
+    <div class="story-orbit orbit-two"></div>
+    <div class="story-brand-row">
+      <img class="story-logo" src="https://drive.google.com/thumbnail?id=1j5RuoMRyEQiK_Aln37ORewheTBE__GPL&sz=w400" alt="Freeze Way company logo" referrerpolicy="no-referrer">
+      <div class="story-brand-copy"><strong>FREEZE WAY</strong><small>PEOPLE &amp; OPERATIONS</small></div>
+      <div class="story-topline"><span class="online-dot"></span> SECURE WORKSPACE</div>
     </div>
+    <div class="story-content">
+      <p class="eyebrow">FREEZE WAY · PEOPLE OPERATIONS</p>
+      <h2>People support,<br><span>without the busywork.</span></h2>
+      <p class="story-description">A simpler way to request, manage, and follow up on employee services—so your team can focus on what matters.</p>
+    </div>
+    <div class="story-features">
+      <div><span class="feature-check">✓</span><span><b>One clear workspace</b><small>Requests and updates, together</small></span></div>
+      <div><span class="feature-check">✓</span><span><b>Stay in the loop</b><small>See progress at every step</small></span></div>
+    </div>
+    <div class="story-caption">BUILT FOR BETTER EMPLOYEE EXPERIENCES</div>
+  </aside>
 
-    <form *ngIf="!isAdmin" id="taskForm" class="card" (ngSubmit)="saveTask()">
-      <h2>{{ editId ? 'Manage task #' + editId : 'New task request' }}</h2>
-      <div class="grid">
-        <div><label>Iqama / ID Number</label><input name="iqama" [(ngModel)]="taskForm.iqama" inputmode="numeric" required></div>
-        <div><label>Employee Name</label><input name="emp" [(ngModel)]="taskForm.emp" required></div>
-        <div>
-          <label>Request Type</label>
-          <select name="type" [(ngModel)]="taskForm.type">
-            <option *ngFor="let type of requestTypes">{{ type }}</option>
-          </select>
-        </div>
-        <div><label>Email (optional, for notifications)</label><input name="email" type="email" [(ngModel)]="taskForm.email"></div>
-      </div>
-      <div *ngIf="taskForm.type === 'Others'">
-        <label>Description</label><textarea name="desc" rows="3" [(ngModel)]="taskForm.desc"></textarea>
-      </div>
-      <button type="submit" [disabled]="busyState">{{ editId ? 'Save changes' : 'Save task' }}</button>
-      <button *ngIf="editId" type="button" class="alt" (click)="resetTaskForm()">Cancel</button>
-      <button *ngIf="editId" type="button" class="del" (click)="removeTask()" [disabled]="busyState">Delete</button>
+  <div class="auth-form-wrap">
+    <form *ngIf="view === 'login'" class="card auth-form login" (ngSubmit)="login()">
+      <div class="form-kicker"><span class="kicker-dot"></span> TEAM PORTAL</div>
+      <h2>Welcome back</h2>
+      <p class="form-intro">Sign in to continue to your workspace.</p>
+      <label for="user">Username</label>
+      <input id="user" name="username" [(ngModel)]="loginForm.username" autocomplete="username" autocapitalize="none" placeholder="Enter your username" required>
+      <label for="pass">Password</label>
+      <input id="pass" name="password" type="password" [(ngModel)]="loginForm.password" autocomplete="current-password" placeholder="Enter your password" required>
+      <button class="full sign-in-button" type="submit" [disabled]="busyState">
+        <span>{{ busyState ? 'Signing in…' : 'Sign in to portal' }}</span><span class="button-arrow" aria-hidden="true">→</span>
+      </button>
+      <div class="secure-note"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5 16 5v4.3c0 3.8-2.6 6.5-6 8.2-3.4-1.7-6-4.4-6-8.2V5l6-2.5Z"/><path d="m7.4 9.8 1.7 1.7 3.6-3.7"/></svg><span>This workspace is for authorized team members.</span></div>
+      <div class="auth-divider"><span>Need account access?</span></div>
+      <button class="alt full admin-link" type="button" (click)="openSuperAdmin()">Open administrator setup <span aria-hidden="true">↗</span></button>
     </form>
 
-    <div class="card">
-      <h2>{{ isAdmin ? 'All client tasks' : 'My tasks' }}</h2>
+    <form *ngIf="view === 'super'" class="card auth-form login admin-create-form" (ngSubmit)="saveSuperAdminUser()">
+      <div class="form-kicker"><span class="kicker-dot"></span> ACCOUNT MANAGEMENT</div>
+      <h2>Administrator setup</h2>
+      <p class="form-intro">Create or update a portal account using your administrator credentials.</p>
+      <label for="superUser">Super admin ID</label>
+      <input id="superUser" name="superUser" [(ngModel)]="superForm.superUser" autocapitalize="none" autocomplete="username" required>
+      <label for="superPass">Super admin password</label>
+      <input id="superPass" name="superPass" type="password" [(ngModel)]="superForm.superPass" autocomplete="current-password" required>
+      <div class="form-field-pair">
+        <div><label for="newUsername">New or existing username</label><input id="newUsername" name="newUsername" [(ngModel)]="superForm.username" autocapitalize="none" required></div>
+        <div><label for="newPassword">New password</label><input id="newPassword" name="newPassword" type="password" [(ngModel)]="superForm.password" minlength="6" autocomplete="new-password" placeholder="Minimum 6 characters" required></div>
+      </div>
+      <div class="form-field-pair">
+        <div><label for="displayName">Display name</label><input id="displayName" name="displayName" [(ngModel)]="superForm.name"></div>
+        <div><label for="role">Role</label><select id="role" name="role" [(ngModel)]="superForm.role"><option value="client">Client</option><option value="admin">Admin</option></select></div>
+      </div>
+      <button class="full sign-in-button" type="submit" [disabled]="busyState">Save account <span class="button-arrow" aria-hidden="true">→</span></button>
+      <button class="alt full admin-link" type="button" (click)="view = 'login'">Back to sign in</button>
+    </form>
+    <p class="auth-legal">© Freeze Way · Internal use only</p>
+  </div>
+</section>
+
+<div class="wrap" *ngIf="view === 'app' && me">
+  <main class="portal-dashboard">
+    <section class="dashboard-welcome">
+      <div>
+        <p class="eyebrow">{{ isAdmin ? 'ADMIN WORKSPACE' : 'CLIENT WORKSPACE' }}</p>
+        <h2>Welcome back, {{ me.name }}</h2>
+        <p>Here’s an overview of your employee service requests.</p>
+      </div>
+      <button *ngIf="!isAdmin" #newRequestButton class="welcome-action" type="button" (click)="openRequestForm()" [disabled]="busyState || showRequestForm" [attr.aria-expanded]="showRequestForm" aria-controls="taskForm"><span aria-hidden="true">＋</span> New request</button>
+    </section>
+
+    <section class="stats" aria-label="Task overview">
+      <div class="stat-card stat-total">
+        <span class="stat-icon total-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/><path d="M9 9h7M9 13h7M9 17h4M4 16V4a2 2 0 0 1 2-2h10"/></svg></span>
+        <span class="stat-label">Total requests</span><b>{{ totalCount }}</b><span class="stat-footnote">Across your workspace</span>
+      </div>
+      <div class="stat-card stat-pending">
+        <span class="stat-icon pending-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+        <span class="stat-label">Pending</span><b>{{ pendingCount }}</b><span class="stat-footnote">Waiting for an update</span>
+      </div>
+      <div class="stat-card stat-completed">
+        <span class="stat-icon completed-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg></span>
+        <span class="stat-label">Completed</span><b>{{ completedCount }}</b><span class="stat-footnote">Successfully resolved</span>
+      </div>
+    </section>
+
+    <div *ngIf="showRequestForm && (!isAdmin || editId)" class="request-reveal">
+      <div class="request-reveal-inner">
+    <form #requestForm #requestValidation="ngForm" id="taskForm" class="card content-card request-card" (ngSubmit)="saveTask(requestValidation)" aria-labelledby="requestFormTitle">
+      <div class="section-heading">
+        <span class="section-icon" aria-hidden="true">＋</span>
+        <div><h2 id="requestFormTitle" tabindex="-1">{{ editId ? 'Manage task #' + editId : 'Create a request' }}</h2><p>Share the details and we’ll take it from here.</p></div>
+      </div>
       <div class="grid">
-        <input name="search" [(ngModel)]="searchQuery" placeholder="Search name, Iqama, client">
-        <select name="filter" [(ngModel)]="statusFilter">
+        <div>
+          <label for="iqama">Iqama / ID number</label>
+          <input id="iqama" name="iqama" [ngModel]="taskForm.iqama" (ngModelChange)="setIqama($event, iqamaField)" #iqamaField="ngModel" type="text" inputmode="numeric" minlength="10" maxlength="10" pattern="[0-9]{10}" aria-describedby="iqamaHint" [attr.aria-invalid]="iqamaField.invalid && (iqamaField.dirty || iqamaField.touched) ? 'true' : null" required>
+          <small id="iqamaHint">Enter exactly 10 digits (0–9).</small>
+          <small *ngIf="iqamaField.invalid && (iqamaField.dirty || iqamaField.touched)" class="field-error" role="alert">Iqama / ID must contain exactly 10 digits, with no letters or spaces.</small>
+        </div>
+        <div>
+          <label for="emp">Employee name</label>
+          <input id="emp" name="emp" [(ngModel)]="taskForm.emp" #employeeField="ngModel" pattern="[\s\S]*\S[\s\S]*" [attr.aria-invalid]="employeeField.invalid && (employeeField.dirty || employeeField.touched) ? 'true' : null" aria-describedby="employeeError" required>
+          <small id="employeeError" *ngIf="employeeField.invalid && (employeeField.dirty || employeeField.touched)" class="field-error" role="alert">Enter an employee name, not just spaces.</small>
+        </div>
+        <div>
+          <label for="type">Request type</label>
+          <select id="type" name="type" [(ngModel)]="taskForm.type" #requestTypeField="ngModel" [attr.aria-invalid]="requestTypeField.invalid && requestTypeField.touched ? 'true' : null" required>
+            <option value="" disabled>Select a request type</option>
+            <option *ngFor="let type of requestTypes">{{ type }}</option>
+          </select>
+          <small *ngIf="requestTypeField.invalid && requestTypeField.touched" class="field-error" role="alert">Select a request type.</small>
+        </div>
+        <div><label for="email">Email <span class="optional-label">Optional, for notifications</span></label><input id="email" name="email" type="email" [(ngModel)]="taskForm.email" placeholder="name@company.com"></div>
+        <div *ngIf="isAdmin"><label for="taskStatus">Status</label><select id="taskStatus" name="taskStatus" [(ngModel)]="taskForm.status"><option *ngFor="let status of statuses">{{ status }}</option></select></div>
+      </div>
+      <div *ngIf="taskForm.type === 'Others'">
+        <label for="desc">Description (required for Others)</label>
+        <textarea id="desc" name="desc" rows="3" [(ngModel)]="taskForm.desc" #descriptionField="ngModel" pattern="[\s\S]*\S[\s\S]*" [attr.aria-invalid]="descriptionField.invalid && (descriptionField.dirty || descriptionField.touched) ? 'true' : null" aria-describedby="descriptionHint" placeholder="Explain what you need help with…" required></textarea>
+        <small id="descriptionHint" class="field-error" *ngIf="descriptionField.invalid && (descriptionField.dirty || descriptionField.touched)" role="alert">Describe your request before submitting.</small>
+      </div>
+      <div class="form-actions">
+        <button type="submit" [disabled]="busyState || requestValidation.invalid">{{ editId ? 'Save changes' : 'Submit request' }} <span aria-hidden="true">→</span></button>
+        <button type="button" class="alt" (click)="closeRequestForm()" [disabled]="busyState">Cancel</button>
+        <button *ngIf="editId" type="button" class="del" (click)="removeTask()" [disabled]="busyState">Delete request</button>
+      </div>
+    </form>
+      </div>
+    </div>
+
+    <section class="card content-card task-card" aria-labelledby="requestsTitle" [attr.aria-busy]="busyState">
+      <div class="section-heading task-heading">
+        <div><h2 id="requestsTitle">{{ isAdmin ? 'All client requests' : 'Your requests' }} <span class="result-count">{{ tasks.length }}</span></h2><p>Track, organize, and follow up on every request.</p></div>
+        <button class="alt export-button" type="button" (click)="exportTasks()" [disabled]="busyState || !filteredTasks.length"><span aria-hidden="true">↓</span> Export CSV</button>
+      </div>
+      <div class="task-toolbar">
+        <label class="search-field"><span class="sr-only">Search all request fields</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><input name="search" [(ngModel)]="searchQuery" (ngModelChange)="page = 1" placeholder="Search requests…" type="search"></label>
+        <select class="status-filter" name="filter" [(ngModel)]="statusFilter" (ngModelChange)="page = 1" aria-label="Filter by status">
           <option value="">All statuses</option>
           <option *ngFor="let status of statuses">{{ status }}</option>
         </select>
+        <select name="requestTypeFilter" [(ngModel)]="requestTypeFilter" (ngModelChange)="page = 1" aria-label="Filter by request type"><option value="">All request types</option><option *ngFor="let type of requestTypes">{{ type }}</option></select>
+        <button class="alt refresh-button" type="button" (click)="load()" [disabled]="busyState"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9A7 7 0 0 1 18 6l2 2M4 16l2 2a7 7 0 0 0 12.5-3"/></svg>Refresh</button>
       </div>
-      <button class="alt" type="button" (click)="load()" [disabled]="busyState">Refresh</button>
-      <table>
-        <thead>
-          <tr>
-            <th>#</th><th>Date</th><th>Iqama/ID</th><th>Employee</th><th>Request</th>
-            <th>{{ isAdmin ? 'Client' : 'Email' }}</th><th>Status</th><th *ngIf="isAdmin">Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let task of filteredTasks; trackBy: trackTask">
-            <td data-l="#"> {{ task.id }} </td>
-            <td data-l="Date">{{ formatDate(task.at) }}</td>
-            <td data-l="Iqama/ID">{{ task.iqama }}</td>
-            <td data-l="Employee">{{ task.emp }}</td>
-            <td data-l="Request">{{ task.type }}{{ task.desc ? ': ' + task.desc : '' }}</td>
-            <td [attr.data-l]="isAdmin ? 'Client' : 'Email'">{{ isAdmin ? task.by : (task.email || '-') }}</td>
-            <td data-l="Status"><span class="pill" [ngClass]="statusClass(task.status)">{{ task.status }}</span></td>
-            <td *ngIf="isAdmin" data-l="Action"><button type="button" (click)="editTask(task.id)">Manage</button></td>
-          </tr>
-          <tr *ngIf="filteredTasks.length === 0"><td colspan="8">No tasks found</td></tr>
-        </tbody>
-      </table>
-    </div>
+      <div class="table-context">
+        <span role="status">{{ busyState ? 'Updating requests…' : filteredTasks.length + ' matching requests' }}</span>
+        <button *ngIf="hasTaskFilters" class="clear-filters" type="button" (click)="clearTaskFilters()">Clear filters <span aria-hidden="true">×</span></button>
+      </div>
+      <div class="mobile-table-sort"><label for="mobileSort">Sort by</label><select id="mobileSort" [(ngModel)]="sortKey" (ngModelChange)="page = 1"><option value="at">Date</option><option value="id">Request ID</option><option value="emp">Employee</option><option value="iqama">Iqama / ID</option><option value="type">Request type</option><option value="status">Status</option></select><button class="alt" type="button" (click)="sortTasks(sortKey)">{{ sortDirection === 'asc' ? '↑ Ascending' : '↓ Descending' }}</button></div>
+      <div class="table-scroll request-table-scroll" tabindex="0" role="region" aria-label="Request results">
+        <table class="request-table">
+          <caption class="sr-only">Employee service requests. Use column headings to sort.</caption>
+          <thead>
+            <tr>
+              <th scope="col" [attr.aria-sort]="ariaSort('id')"><button type="button" (click)="sortTasks('id')">Request <span aria-hidden="true">{{ sortIndicator('id') }}</span></button></th>
+              <th scope="col" [attr.aria-sort]="ariaSort('at')"><button type="button" (click)="sortTasks('at')">Date <span aria-hidden="true">{{ sortIndicator('at') }}</span></button></th>
+              <th scope="col" [attr.aria-sort]="ariaSort('iqama')"><button type="button" (click)="sortTasks('iqama')">Iqama / ID <span aria-hidden="true">{{ sortIndicator('iqama') }}</span></button></th>
+              <th scope="col" [attr.aria-sort]="ariaSort('emp')"><button type="button" (click)="sortTasks('emp')">Employee <span aria-hidden="true">{{ sortIndicator('emp') }}</span></button></th>
+              <th scope="col" [attr.aria-sort]="ariaSort('type')"><button type="button" (click)="sortTasks('type')">Request type <span aria-hidden="true">{{ sortIndicator('type') }}</span></button></th>
+              <th scope="col">{{ isAdmin ? 'Client' : 'Email' }}</th>
+              <th scope="col" [attr.aria-sort]="ariaSort('status')"><button type="button" (click)="sortTasks('status')">Status <span aria-hidden="true">{{ sortIndicator('status') }}</span></button></th>
+              <th *ngIf="isAdmin" scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let task of pagedTasks; trackBy: trackTask">
+              <td data-l="Request"><span class="request-reference">#{{ task.id }}</span></td>
+              <td data-l="Date"><span class="request-date">{{ formatDate(task.at) || '—' }}</span></td>
+              <td data-l="Iqama / ID"><span class="request-id">{{ task.iqama }}</span></td>
+              <td data-l="Employee"><span class="employee-cell"><span class="employee-initial" aria-hidden="true">{{ task.emp ? task.emp.charAt(0).toUpperCase() : '—' }}</span><strong>{{ task.emp }}</strong></span></td>
+              <td data-l="Request type"><span class="request-type">{{ task.type }}</span><details *ngIf="task.desc" class="request-description"><summary>Description</summary><p>{{ task.desc }}</p></details></td>
+              <td [attr.data-l]="isAdmin ? 'Client' : 'Email'">{{ isAdmin ? task.by : (task.email || '-') }}</td>
+              <td data-l="Status"><span class="pill" [ngClass]="statusClass(task.status)">{{ task.status }}</span></td>
+              <td *ngIf="isAdmin" data-l="Action"><button class="table-action" type="button" (click)="editTask(task.id)" [disabled]="busyState" [attr.aria-label]="'Manage request ' + task.id">Manage <span aria-hidden="true">↗</span></button></td>
+            </tr>
+            <tr *ngIf="filteredTasks.length === 0"><td class="empty-state" [attr.colspan]="isAdmin ? 8 : 7"><span class="empty-icon" aria-hidden="true">⌕</span><b>{{ busyState ? 'Loading requests…' : 'No requests found' }}</b><small>{{ hasTaskFilters ? 'Try another search or clear the filters.' : 'Your requests will appear here once they are added.' }}</small></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-pagination">
+        <div class="page-size"><label for="pageSize">Rows per page</label><select id="pageSize" [(ngModel)]="pageSize" (ngModelChange)="page = 1"><option [ngValue]="10">10</option><option [ngValue]="25">25</option><option [ngValue]="50">50</option></select></div>
+        <span class="page-summary">{{ pageStart }}–{{ pageEnd }} of {{ filteredTasks.length }}</span>
+        <nav class="page-controls" aria-label="Request pages"><button class="alt" type="button" (click)="page = currentPage - 1" [disabled]="currentPage === 1" aria-label="Previous page">‹</button><span>Page {{ currentPage }} of {{ pageCount }}</span><button class="alt" type="button" (click)="page = currentPage + 1" [disabled]="currentPage === pageCount" aria-label="Next page">›</button></nav>
+      </div>
+    </section>
 
-    <form *ngIf="isAdmin" id="userForm" class="card" (ngSubmit)="saveUser()">
-      <h2>Clients / Users</h2>
+    <form *ngIf="isAdmin" id="userForm" class="card content-card users-card" (ngSubmit)="saveUser()">
+      <div class="section-heading"><span class="section-icon user-section-icon" aria-hidden="true">◎</span><div><h2>Clients &amp; users</h2><p>Manage portal access and account details.</p></div></div>
       <div class="grid">
-        <div><label>Username</label><input name="uName" [(ngModel)]="userForm.username" autocapitalize="none" required></div>
-        <div><label>Display name</label><input name="uDisplay" [(ngModel)]="userForm.name"></div>
-        <div><label>Password (leave blank to keep current)</label><input name="uPass" type="password" [(ngModel)]="userForm.password" autocomplete="new-password"></div>
-        <div><label>Account</label><select name="uActive" [(ngModel)]="userForm.active"><option value="1">Active</option><option value="">Disabled</option></select></div>
+        <div><label for="uName">Username</label><input id="uName" name="uName" [(ngModel)]="userForm.username" autocapitalize="none" required></div>
+        <div><label for="uDisplay">Display name</label><input id="uDisplay" name="uDisplay" [(ngModel)]="userForm.name"></div>
+        <div><label for="uPass">Password <span class="optional-label">Leave blank to keep current</span></label><input id="uPass" name="uPass" type="password" [(ngModel)]="userForm.password" autocomplete="new-password"></div>
+        <div><label for="uActive">Account status</label><select id="uActive" name="uActive" [(ngModel)]="userForm.active"><option value="1">Active</option><option value="">Disabled</option></select></div>
       </div>
-      <button type="submit" [disabled]="busyState">Save user</button>
-      <table>
-        <thead><tr><th>Username</th><th>Name</th><th>Account</th><th></th></tr></thead>
-        <tbody>
-          <tr *ngFor="let user of users; trackBy: trackUser">
-            <td data-l="Username">{{ user.username }}</td><td data-l="Name">{{ user.name }}</td>
-            <td data-l="Account">{{ user.active ? 'Active' : 'Disabled' }}</td>
-            <td data-l="Action"><button type="button" (click)="editUser(user)">Edit</button></td>
-          </tr>
-        </tbody>
-      </table>
+      <button type="submit" [disabled]="busyState">Save user <span aria-hidden="true">→</span></button>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Username</th><th>Name</th><th>Account</th><th></th></tr></thead>
+          <tbody>
+            <tr *ngFor="let user of users; trackBy: trackUser">
+              <td data-l="Username">{{ user.username }}</td><td data-l="Name">{{ user.name }}</td>
+              <td data-l="Account"><span class="account-status" [class.disabled-account]="!user.active">{{ user.active ? 'Active' : 'Disabled' }}</span></td>
+              <td data-l="Action"><button class="table-action" type="button" (click)="editUser(user)">Edit</button></td>
+            </tr>
+            <tr *ngIf="users.length === 0"><td class="empty-state" colspan="4"><b>No users available</b></td></tr>
+          </tbody>
+        </table>
+      </div>
     </form>
+    <footer class="portal-footer"><span>Freeze Way · Task Portal</span><span>Internal employee services</span></footer>
   </main>
 </div>
 

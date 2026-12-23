@@ -17,7 +17,14 @@
             "browser": "src/main.ts",
             "polyfills": ["zone.js"],
             "tsConfig": "tsconfig.app.json",
-            "assets": [],
+            "assets": [
+              { "glob": "construction-hd.mp4", "input": "src/assets", "output": "assets" },
+              { "glob": "workforce-team-hd.mp4", "input": "src/assets", "output": "assets" },
+              { "glob": "safety-assembly-hd.mp4", "input": "src/assets", "output": "assets" },
+              { "glob": "construction-teamwork-hd.mp4", "input": "src/assets", "output": "assets" },
+              { "glob": "scaffolding-safety-hd.mp4", "input": "src/assets", "output": "assets" },
+              { "glob": "status-*.svg", "input": "src/assets", "output": "assets" }
+            ],
             "styles": ["src/styles.css"]
           },
           "configurations": {
