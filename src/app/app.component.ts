@@ -182,6 +182,11 @@ export class AppComponent {
   get pagedTasks(): Task[] { return this.sortedTasks.slice((this.currentPage - 1) * this.pageSize, this.currentPage * this.pageSize); }
   get hasTaskFilters(): boolean { return !!(this.searchQuery.trim() || this.statusFilter || this.requestTypeFilter); }
 
+  selectStatusTile(status: '' | TaskStatus): void {
+    this.statusFilter = this.statusFilter === status ? '' : status;
+    this.page = 1;
+  }
+
   sortTasks(key: TaskSortKey): void {
     this.sortDirection = this.sortKey === key ? (this.sortDirection === 'asc' ? 'desc' : 'asc') : (key === 'at' || key === 'id' ? 'desc' : 'asc');
     this.sortKey = key;

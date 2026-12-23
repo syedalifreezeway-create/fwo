@@ -43,7 +43,10 @@
       <div><span class="feature-check">✓</span><span><b>One clear workspace</b><small>Requests and updates, together</small></span></div>
       <div><span class="feature-check">✓</span><span><b>Stay in the loop</b><small>See progress at every step</small></span></div>
     </div>
-    <div class="story-caption">BUILT FOR BETTER EMPLOYEE EXPERIENCES</div>
+    <div class="story-footer-brand">
+      <div class="story-caption">BUILT FOR BETTER EMPLOYEE EXPERIENCES</div>
+      <span class="story-urdu-lockup" role="img" aria-label="Freeze Way Urdu and English logo wordmark"></span>
+    </div>
   </aside>
 
   <div class="auth-form-wrap">
@@ -98,19 +101,25 @@
     </section>
 
     <section class="stats" aria-label="Task overview">
-      <div class="stat-card stat-total">
+      <button class="stat-card stat-total" [class.is-active]="!statusFilter" type="button" (click)="selectStatusTile('')" [attr.aria-pressed]="!statusFilter" aria-label="Show all requests">
         <span class="stat-icon total-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/><path d="M9 9h7M9 13h7M9 17h4M4 16V4a2 2 0 0 1 2-2h10"/></svg></span>
         <span class="stat-label">Total requests</span><b>{{ totalCount }}</b><span class="stat-footnote">Across your workspace</span>
-      </div>
-      <div class="stat-card stat-pending">
+      </button>
+      <button class="stat-card stat-pending" [class.is-active]="statusFilter === 'Pending'" type="button" (click)="selectStatusTile('Pending')" [attr.aria-pressed]="statusFilter === 'Pending'" aria-label="Filter table to pending requests">
         <span class="stat-icon pending-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
         <span class="stat-label">Pending</span><b>{{ pendingCount }}</b><span class="stat-footnote">Waiting for an update</span>
-      </div>
-      <div class="stat-card stat-completed">
+      </button>
+      <button class="stat-card stat-completed" [class.is-active]="statusFilter === 'Completed'" type="button" (click)="selectStatusTile('Completed')" [attr.aria-pressed]="statusFilter === 'Completed'" aria-label="Filter table to completed requests">
         <span class="stat-icon completed-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg></span>
         <span class="stat-label">Completed</span><b>{{ completedCount }}</b><span class="stat-footnote">Successfully resolved</span>
-      </div>
+      </button>
     </section>
+
+    <div *ngIf="statusFilter" class="status-filter-notice" role="status" aria-live="polite">
+      <span class="filter-notice-icon" aria-hidden="true">⌕</span>
+      <span>Status filter: <strong>{{ statusFilter }}</strong> <span class="filter-count">· {{ filteredTasks.length }} matching requests</span></span>
+      <button type="button" (click)="selectStatusTile('')" aria-label="Clear status filter">Clear filter <span aria-hidden="true">×</span></button>
+    </div>
 
     <div *ngIf="showRequestForm && (!isAdmin || editId)" class="request-reveal">
       <div class="request-reveal-inner">
@@ -139,7 +148,6 @@
           </select>
           <small *ngIf="requestTypeField.invalid && requestTypeField.touched" class="field-error" role="alert">Select a request type.</small>
         </div>
-        <div><label for="email">Email <span class="optional-label">Optional, for notifications</span></label><input id="email" name="email" type="email" [(ngModel)]="taskForm.email" placeholder="name@company.com"></div>
         <div *ngIf="isAdmin"><label for="taskStatus">Status</label><select id="taskStatus" name="taskStatus" [(ngModel)]="taskForm.status"><option *ngFor="let status of statuses">{{ status }}</option></select></div>
       </div>
       <div *ngIf="taskForm.type === 'Others'">
